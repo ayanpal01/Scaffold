@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
-
-## Getting Started
-
-First, run the development server:
+### Module 1: The Foundation (Next.js)
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npx create-next-app@latest .
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Module 2: Code Quality (Prettier & ESLint)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1.  Install Prettier and the bridge that makes it work with ESLint:
+    ```bash
+    npm install --save-dev prettier eslint-config-prettier
+    ```
+2.  Create a file named `.prettierrc` in your root folder and add this configuration:
+    ```json
+    {
+      "semi": true,
+      "singleQuote": true,
+      "tabWidth": 2,
+      "trailingComma": "es5"
+    }
+    ```
+3.  Open your `.eslintrc.json` and add `"prettier"` to the `extends` array so they don't fight:
+    ```json
+    {
+      "extends": ["next/core-web-vitals", "prettier"]
+    }
+    ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Module 3: Data Persistence (PostgreSQL & Prisma)
 
-## Learn More
+1.  Install the Prisma CLI:
+    ```bash
+    npm install prisma --save-dev
+    ```
+2.  Initialize Prisma for PostgreSQL:
 
-To learn more about Next.js, take a look at the following resources:
+    ```bash
+    npx prisma init
+    ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+3.  **`prisma/schema.prisma`**: This is the "Source of Truth" for your database structure.
+4.  **.env**: This file stores your "secrets."
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**Connecting to the Database:**
+Open your `.env` file. You will see a `DATABASE_URL`. You need to replace the placeholder with your actual PostgreSQL connection string:
+`postgresql://USER:PASSWORD@HOST:PORT/DATABASE?schema=public`
 
-## Deploy on Vercel
+**Defining a Model:**
+Inside `prisma/schema.prisma`, you define what your data looks like. For example:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```prisma
+model User {
+  id    Int     @id @default(autoincrement())
+  email String  @unique
+  name  String?
+}
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Once you save that, you run:
+
+```bash
+npx prisma migrate dev --name init
+```
+
+This command translates your Prisma model into actual SQL tables in PostgreSQL.
+
+---
+
+### Summary Checklist for You:
+
+1. [ ] Run `npx create-next-app@latest .`
+2. [ ] Install Prettier and configure `.prettierrc`
+3. [ ] Update `.eslintrc.json`
+4. [ ] Run `npx prisma init`
+5. [ ] Update `.env` with your Postgres credentials
+6. [ ] Define a model in `schema.prisma` and run the migration.
+
+How does that feel for a start? Would you like me to explain any of those specific commands in more detail before you start typing?
